@@ -1,0 +1,82 @@
+YAML
+
+name: Build EVA KIBALE DJ APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir extracted
+          unzip -q EVA-KIBALE-DJ.zip -d extracted
+          PACKAGE_JSON=$(find extracted -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          if [ -z "$PACKAGE_JSON" ]; then
+            echo "package.json not found in ZIP"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$(dirname "$PACKAGE_JSON")" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm install --no-audit --no-fund
+
+      - name: Build application
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run build
+
+      - name: Prepare Android
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          node scripts/configure-android.mjs
+
+      - name: Build APK
+        working-directory: ${{ env.PROJECT_DIR }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Save APK
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          mkdir -p apk-output
+          Bash
+cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/EVA-KIBALE-DJ-APK.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          YAML
+path: ${{ env.PROJECT_DIR }}/apk-output/EVA-KIBALE-DJ-APK.apk
+        
+          retention-days: 30
+          
