@@ -2,7 +2,7 @@ YAML
 
 name: Build EVA KIBALE DJ APK
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches:
