@@ -21,12 +21,13 @@ jobs:
         run: |
           mkdir extracted
           unzip -q EVA-KIBALE-DJ.zip -d extracted
-          PACKAGE_JSON=$(find extracted -type f -name package.json -not -path '*/node_modules/*' -print -quit)
+          PACKAGE_JSON=$(find extracted -type f -name package.json -print -quit)
           if [ -z "$PACKAGE_JSON" ]; then
-            echo "package.json not found in ZIP"
+            echo "package.json not found"
             exit 1
           fi
-          echo "PROJECT_DIR=$(dirname "$PACKAGE_JSON")" >> "$GITHUB_ENV"
+          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -69,14 +70,13 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           mkdir -p apk-output
-          Bash
-cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/EVA-KIBALE-DJ-APK.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-output/EVA-KIBALE-DJ-APK.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          YAML
-path: ${{ env.PROJECT_DIR }}/apk-output/EVA-KIBALE-DJ-APK.apk
-        
+          name: EVA-KIBALE-DJ-APK
+          path: ${{ env.PROJECT_DIR }}/apk-output/EVA-KIBALE-DJ-APK.apk
           retention-days: 30
+          
           
