@@ -1,5 +1,4 @@
-
-      name: Build EVA KIBALE DJ APK
+name: Build EVA KIBALE DJ APK
 
 'on':
   workflow_dispatch:
@@ -52,13 +51,12 @@ jobs:
         run: |
           cd "$PROJECT_DIR"
           npm pkg set devDependencies.esbuild="^0.28.0"
-      - name: Install dependencies
+      
+           - name: Install dependencies
         working-directory: ${{ env.PROJECT_DIR }}
-   - name: Install dependencies
-   working-directory: ${{ env.PROJECT_DIR }}
-   run: |
-     npm install --no-audit --no-fund
-     npm install --no-save @capacitor/cli
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save @capacitor/cli
 
       - name: Build application
         working-directory: ${{ env.PROJECT_DIR }}
