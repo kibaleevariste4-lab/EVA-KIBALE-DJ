@@ -31,7 +31,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-
+      YAML
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -39,7 +39,9 @@ jobs:
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install dependencies
         working-directory: ${{ env.PROJECT_DIR }}
@@ -57,6 +59,7 @@ jobs:
           fi
           npx cap sync android
           node scripts/configure-android.mjs
+      
 
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
