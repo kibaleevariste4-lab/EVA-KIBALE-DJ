@@ -1,16 +1,15 @@
 
-name: Build EVA KIBALE DJ APK
+      -name: Build EVA KIBALE DJ APK
 
 'on':
   workflow_dispatch:
   push:
     branches:
       - main
-      - master
+      - master 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
