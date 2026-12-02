@@ -5,10 +5,12 @@ name: Build EVA KIBALE DJ APK
   push:
     branches:
       - main
-      - master 
+      - master
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,7 +30,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-      
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -47,6 +49,7 @@ jobs:
 
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Fix esbuild version
         run: |
           cd "$PROJECT_DIR"
@@ -56,7 +59,7 @@ jobs:
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
           npm install --no-audit --no-fund
-          npm install --no-save @capacitor/cli
+          npm install --no-save @capacitor/cli @capacitor/android
 
       - name: Build application
         working-directory: ${{ env.PROJECT_DIR }}
@@ -70,7 +73,6 @@ jobs:
           fi
           npx cap sync android
           node scripts/configure-android.mjs
-      
 
       - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}/android
@@ -83,4 +85,4 @@ jobs:
         with:
           name: EVA-KIBALE-DJ-APK
           path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30 
+          retention-days: 30
