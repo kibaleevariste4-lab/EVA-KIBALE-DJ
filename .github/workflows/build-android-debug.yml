@@ -18,15 +18,22 @@ jobs:
       - name: Extract project ZIP
         run: |
           unzip -q EVA-KIBALE-DJ.zip -d extracted
-          PACKAGE_JSON=$(find extracted -type f -name package.json -print -quit)
-          if [ -z "$PACKAGE_JSON" ]; then
-            echo "ERREUR: package.json introuvable"
+
+          CONFIG_FILE=$(find extracted -type f -name 'capacitor.config.ts' -print -quit)
+          if [ -z "$CONFIG_FILE" ]; then
+            echo "ERREUR: capacitor.config.ts introuvable"
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$PACKAGE_JSON")
+
+          PROJECT_DIR=$(dirname "$CONFIG_FILE")
+          if [ ! -f "$PROJECT_DIR/package.json" ]; then
+            echo "ERREUR: package.json introuvable dans $PROJECT_DIR"
+            exit 1
+          fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Dossier du projet : $PROJECT_DIR"
-          find extracted -name 'capacitor.config.*' -type f -print
+          echo "Configuration Capacitor : $CONFIG_FILE"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
