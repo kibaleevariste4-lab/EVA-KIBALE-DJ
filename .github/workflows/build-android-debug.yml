@@ -1,97 +1,42 @@
-name: Build EVA KIBALE DJ APK
+Voici une version du prompt qui vise la disposition de VirtualDJ 2020 : 2 decks avec platines, mixeur central, formes d'onde en haut, navigateur de fichiers en bas, effets et pads. Je n'ai pas fait de nouvelle recherche. Cette description de VirtualDJ vient de mes connaissances générales.
+Gardez l'interface similaire, mais avec votre propre nom, votre logo et vos couleurs. Ne copiez pas les images ni les icônes de VirtualDJ. Cela évite un refus sur le Play Store ou un problème de marque.
+Prompt « style VirtualDJ 2020 »
+Crée "EVA DJ", une application DJ pour Android (paysage), en projet web
+Capacitor (Vite, HTML/CSS/JS, Web Audio API). appId "com.eva.djapp",
+webDir "dist". Inclure scripts/configure-android.mjs (orientation paysage,
+écran toujours allumé). Interface originale, inspirée de la disposition
+d'un logiciel DJ professionnel de bureau.
 
-'on':
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
+DISPOSITION (de haut en bas)
+1. BARRE DU HAUT : logo "EVA DJ", horloge, indicateur CPU, bouton
+   réglages, bouton enregistrement (REC).
+2. FORMES D'ONDE : deux ondes colorées l'une sous l'autre (Deck A en bleu,
+   Deck B en orange), zoomables, avec tête de lecture centrale, marqueurs
+   de cue et grille des temps. Une mini-onde globale sous chacune.
+3. ZONE DES DECKS, 3 colonnes :
+   - GAUCHE (Deck A) : pochette, titre, artiste, BPM, clé musicale,
+     temps écoulé/restant, platine jog tactile avec scratch,
+     boutons CUE, PLAY/PAUSE, SYNC, LOOP (1-2-4-8-16 temps), curseur de
+     pitch vertical ±8 %, 8 pads de hot cues colorés.
+   - CENTRE (Mixeur) : EQ 3 bandes (HIGH, MID, LOW) + filtre par deck,
+     gain, faders verticaux, VU-mètres, crossfader horizontal, volume
+     général, bouton casque (PFL).
+   - DROITE (Deck B) : identique au Deck A.
+4. EFFETS : 2 slots par deck (écho, flanger, reverb, filtre) avec
+   curseur de dosage.
+5. NAVIGATEUR EN BAS : liste de fichiers audio (titre, artiste, BPM,
+   durée), barre de recherche, boutons "Charger A" et "Charger B",
+   dossiers de l'appareil, playlists.
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Extract project ZIP
-        run: |
-          unzip -q EVA-KIBALE-DJ.zip -d extracted
-
-          CONFIG_FILE=$(find extracted -type f -name 'capacitor.config.ts' -print -quit)
-          if [ -z "$CONFIG_FILE" ]; then
-            echo "ERREUR: capacitor.config.ts introuvable"
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$CONFIG_FILE")
-          if [ ! -f "$PROJECT_DIR/package.json" ]; then
-            echo "ERREUR: package.json introuvable dans $PROJECT_DIR"
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Dossier du projet : $PROJECT_DIR"
-          echo "Configuration Capacitor : $CONFIG_FILE"
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Set up Android SDK
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -print -quit 2>/dev/null)"
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERREUR: sdkmanager introuvable dans $SDK_ROOT"
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Fix esbuild version
-        run: |
-          cd "$PROJECT_DIR"
-          npm pkg set devDependencies.esbuild="^0.28.0"
-
-      - name: Install dependencies
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          npm install --no-audit --no-fund
-          npm install --no-save @capacitor/cli @capacitor/android
-
-      - name: Build application
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: npm run build
-
-      - name: Prepare Android
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
-          npx cap sync android
-          node scripts/configure-android.mjs
-
-      - name: Build APK
-        working-directory: ${{ env.PROJECT_DIR }}/android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: EVA-KIBALE-DJ-APK
-          path: ${{ env.PROJECT_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+COMPORTEMENT
+- Détection automatique du BPM et SYNC entre les decks
+- Scratch en touchant la platine, pitch bend
+- Lecture de fichiers locaux (MP3, WAV, M4A)
+- Thème sombre, gros boutons tactiles, animations fluides à 60 fps
+- Appeler audioContext.resume() au premier appui
+- Aucune dépendance CDN, "npm run build" doit réussir
+- Code commenté en français
+Limites à connaître
+Une application web (Capacitor) peut imiter l'aspect, mais sa latence audio est plus haute qu'une application native. Elle suffit pour un MVP.
+Pour une vraie qualité pro, une version native Kotlin avec Oboe sera nécessaire plus tard.
+La détection du BPM et le scratch demandent plusieurs essais. Demandez à l'IA de les ajouter en deuxième étape si la première version échoue.
